@@ -1,4 +1,7 @@
 import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { z } from 'zod';
 import { Navbar } from '@/components/layout/Navbar';
 import { Footer } from '@/components/layout/Footer';
 import { Button } from '@/components/ui/button';
@@ -32,33 +35,70 @@ const timelines = [
   'Flexible',
 ];
 
+const contactFormSchema = z.object({
+  name: z.string().min(2, 'Please enter your name.'),
+  email: z.string().email('Please enter a valid email address.'),
+  whatsapp: z
+    .string()
+    .min(8, 'Please enter a valid WhatsApp number.')
+    .regex(/^[+]?\d[\d\s-]{6,}$/, 'Please enter a valid WhatsApp number.'),
+  projectType: z.string().min(1, 'Please select a project type.'),
+  budget: z.string().optional(),
+  timeline: z.string().optional(),
+  message: z.string().min(10, 'Tell us more about your project.'),
+});
+
+type ContactFormValues = z.infer<typeof contactFormSchema>;
+
 const Contact = () => {
   const [isSubmitted, setIsSubmitted] = useState(false);
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    whatsapp: '',
-    projectType: '',
-    budget: '',
-    timeline: '',
-    message: '',
+  const {
+    register,
+    handleSubmit,
+    reset,
+    formState: { errors },
+  } = useForm<ContactFormValues>({
+    resolver: zodResolver(contactFormSchema),
+    defaultValues: {
+      name: '',
+      email: '',
+      whatsapp: '',
+      projectType: '',
+      budget: '',
+      timeline: '',
+      message: '',
+    },
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const formatWhatsAppURL = (phone: string, text: string) => {
+    const cleanedPhone = phone.replace(/\D/g, '');
+    const encodedText = encodeURIComponent(text);
+    return `https://wa.me/${cleanedPhone}?text=${encodedText}`;
+  };
+
+  const onSubmit = (data: ContactFormValues) => {
+    const lines = [
+      'Hello Admo Visuals,',
+      '',
+      `Name: ${data.name}`,
+      `Email: ${data.email}`,
+      `WhatsApp: ${data.whatsapp}`,
+      `Project Type: ${data.projectType}`,
+      `Budget: ${data.budget || 'Not specified'}`,
+      `Timeline: ${data.timeline || 'Flexible'}`,
+      '',
+      'Project Details:',
+      data.message,
+    ];
+
+    const whatsappMessage = lines.join('\n');
+    const whatsappUrl = formatWhatsAppURL('+91-7897773335', whatsappMessage);
+    window.open(whatsappUrl, '_blank');
+
     setIsSubmitted(true);
-    // Reset after delay
     setTimeout(() => {
       setIsSubmitted(false);
-      setFormData({
-        name: '',
-        email: '',
-        whatsapp: '',
-        projectType: '',
-        budget: '',
-        timeline: '',
-        message: '',
-      });
+      reset();
     }, 3000);
   };
 
@@ -208,7 +248,7 @@ const Contact = () => {
                       </p>
                     </motion.div>
                   ) : (
-                    <form onSubmit={handleSubmit} className="space-y-6">
+                    <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
                       {/* Name & Email */}
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
                         <div>
@@ -217,12 +257,14 @@ const Contact = () => {
                           </label>
                           <Input
                             type="text"
-                            required
-                            value={formData.name}
-                            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
+                            {...register('name')}
                             placeholder="Your name"
+                            aria-invalid={!!errors.name}
                             className="bg-secondary border-border h-12"
                           />
+                          {errors.name && (
+                            <p className="mt-2 text-sm text-destructive">{errors.name.message}</p>
+                          )}
                         </div>
                         <div>
                           <label className="block text-sm font-medium text-foreground mb-2">
@@ -230,27 +272,32 @@ const Contact = () => {
                           </label>
                           <Input
                             type="email"
-                            required
-                            value={formData.email}
-                            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
+                            {...register('email')}
                             placeholder="you@company.com"
+                            aria-invalid={!!errors.email}
                             className="bg-secondary border-border h-12"
                           />
+                          {errors.email && (
+                            <p className="mt-2 text-sm text-destructive">{errors.email.message}</p>
+                          )}
                         </div>
                       </div>
 
                       {/* WhatsApp */}
                       <div>
                         <label className="block text-sm font-medium text-foreground mb-2">
-                          WhatsApp (optional)
+                          WhatsApp *
                         </label>
                         <Input
                           type="tel"
-                          value={formData.whatsapp}
-                          onChange={(e) => setFormData({ ...formData, whatsapp: e.target.value })}
+                          {...register('whatsapp')}
                           placeholder="+1 234 567 8900"
+                          aria-invalid={!!errors.whatsapp}
                           className="bg-secondary border-border h-12"
                         />
+                        {errors.whatsapp && (
+                          <p className="mt-2 text-sm text-destructive">{errors.whatsapp.message}</p>
+                        )}
                       </div>
 
                       {/* Project Type */}
@@ -259,9 +306,8 @@ const Contact = () => {
                           Project Type *
                         </label>
                         <select
-                          required
-                          value={formData.projectType}
-                          onChange={(e) => setFormData({ ...formData, projectType: e.target.value })}
+                          {...register('projectType')}
+                          aria-invalid={!!errors.projectType}
                           className="w-full h-12 px-4 rounded-lg bg-secondary border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                         >
                           <option value="">Select a service</option>
@@ -271,6 +317,9 @@ const Contact = () => {
                             </option>
                           ))}
                         </select>
+                        {errors.projectType && (
+                          <p className="mt-2 text-sm text-destructive">{errors.projectType.message}</p>
+                        )}
                       </div>
 
                       {/* Budget & Timeline */}
@@ -280,8 +329,7 @@ const Contact = () => {
                             Budget Range
                           </label>
                           <select
-                            value={formData.budget}
-                            onChange={(e) => setFormData({ ...formData, budget: e.target.value })}
+                            {...register('budget')}
                             className="w-full h-12 px-4 rounded-lg bg-secondary border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                           >
                             <option value="">Select budget</option>
@@ -297,8 +345,7 @@ const Contact = () => {
                             Timeline
                           </label>
                           <select
-                            value={formData.timeline}
-                            onChange={(e) => setFormData({ ...formData, timeline: e.target.value })}
+                            {...register('timeline')}
                             className="w-full h-12 px-4 rounded-lg bg-secondary border border-border text-foreground focus:outline-none focus:ring-2 focus:ring-primary"
                           >
                             <option value="">Select timeline</option>
@@ -317,13 +364,15 @@ const Contact = () => {
                           Project Details *
                         </label>
                         <Textarea
-                          required
-                          value={formData.message}
-                          onChange={(e) => setFormData({ ...formData, message: e.target.value })}
+                          {...register('message')}
                           placeholder="Tell us about your project, goals, and any specific requirements..."
                           rows={6}
+                          aria-invalid={!!errors.message}
                           className="bg-secondary border-border resize-none"
                         />
+                        {errors.message && (
+                          <p className="mt-2 text-sm text-destructive">{errors.message.message}</p>
+                        )}
                       </div>
 
                       {/* Submit */}
