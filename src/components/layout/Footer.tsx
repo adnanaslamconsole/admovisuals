@@ -113,8 +113,8 @@ export function Footer() {
               <li className="flex items-start gap-2 text-sm text-muted-foreground">
                 <MapPin className="w-4 h-4 mt-0.5 flex-shrink-0" />
                 <span>
-                  Studio 401, Design District<br />
-                  New York, NY 10001
+                  Studio 201, Admo Visuals<br />
+                  Golf City Lucknow, India.
                 </span>
               </li>
             </ul>

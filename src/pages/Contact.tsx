@@ -168,8 +168,8 @@ const Contact = () => {
                     <div>
                       <h3 className="font-medium text-foreground mb-1">Studio</h3>
                       <p className="text-muted-foreground">
-                        Studio 401, Design District<br />
-                        New York, NY 10001
+                         Studio 201, Admo Visuals<br />
+                         Golf City Lucknow, India.
                       </p>
                     </div>
                   </div>
