@@ -1,0 +1,36 @@
+# Do NOT redirect real files (js, css, images, etc.)
+[[redirects]]
+  from = "/assets/*"
+  to = "/assets/:splat"
+  status = 200
+
+[[redirects]]
+  from = "/*.js"
+  to = "/:splat.js"
+  status = 200
+
+[[redirects]]
+  from = "/*.css"
+  to = "/:splat.css"
+  status = 200
+
+[[redirects]]
+  from = "/*.mjs"
+  to = "/:splat.mjs"
+  status = 200
+
+[[redirects]]
+  from = "/*.woff2"
+  to = "/:splat.woff2"
+  status = 200
+
+[[redirects]]
+  from = "/*.png"
+  to = "/:splat.png"
+  status = 200
+
+# SPA fallback (THIS fixes reload on /work, /work/123, etc.)
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
